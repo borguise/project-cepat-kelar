@@ -1,6 +1,6 @@
 <#-- =======================================================
      HOME-ALT.FTL - KIOSK MAIN INTERFACE (LANTAI 2)
-     Fitur: Hotspot Animasi, Smart Overlay System, Safe Recovery
+     Fitur: Hotspot Adaptif Mobile-First, Presisi Layer 3D, Smart Overlay
      ======================================================= -->
 
 <#-- Konfigurasi Path & URL -->
@@ -17,7 +17,7 @@
     
     <link rel="preload" href="${basePath}/Latar2.png" as="image" fetchpriority="high">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Gelasio:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Gelasio:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
@@ -47,37 +47,110 @@
 
         .bg-illustration { position: absolute; inset: 0; width: 1080px !important; height: 1920px !important; max-width: none !important; object-fit: fill; z-index: 1; }
 
-        /* --- ANIMASI CTA STRATEGIS (GOLDEN GLOW) --- */
-        @keyframes heartbeatGlow {
-            0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.3)); } 
-            50% { filter: drop-shadow(0 0 25px rgba(255, 200, 0, 0.7)); }
+        /* --- HOTSPOT ADAPTIF: MOBILE-FIRST + DESKTOP HOVER & TOOLTIP --- */
+        @keyframes mobileBeacon {
+            0%, 100% { 
+                filter: drop-shadow(0 0 3px rgba(255, 253, 249, 0.85))
+                        drop-shadow(0 0 7px rgba(59, 89, 152, 0.25)); 
+            } 
+            50% { 
+                filter: drop-shadow(0 0 5px rgba(255, 253, 249, 1))
+                        drop-shadow(0 0 13px rgba(59, 89, 152, 0.55)); 
+            }
         }
 
         @keyframes scannerMove {
-            0% { top: 10%; opacity: 0; }
-            10%, 90% { opacity: 1; }
-            100% { top: 85%; opacity: 0; }
+            0% { top: 12%; opacity: 0; }
+            15%, 85% { opacity: 0.9; }
+            100% { top: 84%; opacity: 0; }
         }
 
         .hotspot { 
             position: absolute; cursor: pointer; border: none; background: none; padding: 0; outline: none; 
-            transition: transform 0.3s ease, filter 0.3s ease; 
-            animation: heartbeatGlow 1.8s infinite ease-in-out;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease; 
+            animation: mobileBeacon 3.6s infinite ease-in-out;
         }
-        
-        .hotspot:hover { 
-            transform: scale(1.03); 
-            filter: drop-shadow(0 0 30px rgba(255, 180, 0, 0.9)); 
+
+        /* Jeda bergantian agar pendar mengalir tenang dan tidak berkedip serempak */
+        .hotspot:nth-of-type(2) { animation-delay: 0.7s; }
+        .hotspot:nth-of-type(3) { animation-delay: 1.4s; }
+        .hotspot:nth-of-type(4) { animation-delay: 2.1s; }
+        .hotspot:nth-of-type(5) { animation-delay: 2.8s; }
+
+        /* Kapsul Label Petunjuk (Khusus Hover Desktop) */
+        .hotspot-label {
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translate(-50%, 8px) scale(0.95);
+            background-color: #3B5998;
+            color: #F7F3EE;
+            border: 2px solid #F7F3EE;
+            padding: 8px 22px;
+            border-radius: 9999px;
+            font-family: 'Lato', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 40;
+            transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Penyesuaian posisi label untuk objek di tepi kanan kanvas */
+        .hotspot-label-right {
+            left: auto;
+            right: 12px;
+            transform: translate(0, 8px) scale(0.95);
+        }
+
+        /* Penyesuaian posisi label agar tidak menutupi furnitur di belakangnya */
+        .hotspot-label-lower {
+            top: 28px;
+        }
+
+        /* Efek Jelajah Kursor (Hanya aktif di Laptop / Komputer) */
+        @media (hover: hover) and (pointer: fine) {
+            .hotspot:hover { 
+                transform: translateY(-3px) scale(1.015); 
+                filter: drop-shadow(0 0 4px rgba(255, 255, 255, 1))
+                        drop-shadow(0 0 15px rgba(59, 89, 152, 0.75)); 
+                animation-play-state: paused;
+            }
+            /* Menjaga perspektif 3D: objek belakang tetap di belakang objek depan saat hover */
+            .hotspot.layer-belakang:hover { z-index: 8; }
+            .hotspot.layer-tengah:hover { z-index: 15; }
+            .hotspot.layer-depan:hover { z-index: 25; }
+
+            .hotspot:hover .hotspot-label {
+                opacity: 1;
+                transform: translate(-50%, 0) scale(1);
+            }
+            .hotspot:hover .hotspot-label-right {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+        }
+
+        /* Efek Tekan / Ketuk (Berlaku di HP maupun Komputer) */
+        .hotspot:active { 
+            transform: scale(0.96); 
+            filter: drop-shadow(0 0 4px rgba(255, 255, 255, 1))
+                    drop-shadow(0 0 15px rgba(59, 89, 152, 0.9)); 
             animation-play-state: paused;
         }
-        .hotspot:active { transform: scale(0.98); }
 
         .kedap-container { position: relative; width: 100%; height: 100%; overflow: hidden; z-index: 15; pointer-events: none; }
         .scanner-line {
-            position: absolute; left: 15%; width: 70%; height: 4px;
-            background: linear-gradient(90deg, transparent, #FFD700, transparent); 
-            box-shadow: 0 0 15px #FFD700; z-index: 15;
-            animation: scannerMove 3s infinite linear; pointer-events: none;
+            position: absolute; left: 18%; width: 64%; height: 3px;
+            background: linear-gradient(90deg, transparent, rgba(255, 253, 249, 0.95), transparent); 
+            box-shadow: 0 0 12px rgba(59, 89, 152, 0.75); z-index: 15;
+            animation: scannerMove 3.4s infinite ease-in-out; pointer-events: none;
         }
 
         /* --- SISTEM OVERLAY / MODAL (STANDAR KIOSK 864x1536) --- */
@@ -120,11 +193,13 @@
 
         <#-- 1. RAK ATAS (Koleksi -> Buka Overlay) -->
         <button class="hotspot w-[992px] h-[502px] left-[75px] top-[152px] layer-belakang" onclick="openOverlay('section-collections')">
+            <span class="hotspot-label">Katalog Koleksi</span>
             <img src="${basePath}/rak2.png" alt="Rak Atas" decoding="async" class="w-full h-full object-contain" onerror="this.style.display='none'">
         </button>
 
         <#-- 2. SOUNDPROOF POD (Audio -> Buka Overlay) -->
         <button class="hotspot w-[488px] h-[647px] left-[499px] top-[765px] layer-belakang" onclick="openOverlay('section-audio')">
+            <span class="hotspot-label">Audio &amp; Podcast</span>
             <div class="absolute inset-0 z-5">
                 <img src="${basePath}/headphone2.png" alt="Soundproof Pod" decoding="async" class="w-full h-full object-contain" onerror="this.style.display='none'">
             </div>
@@ -136,18 +211,21 @@
         <#-- 3. RAK SAMPING (Statis) -->
         <img src="${basePath}/rakkanan.png" class="absolute w-[80px] h-[690px] left-[987px] top-[722px] layer-tengah pointer-events-none" alt="Rak Samping" decoding="async" onerror="this.style.display='none'">
 
-        <#-- 5. LIFT (DIPINDAH KE LAYER-BELAKANG) -->
+        <#-- 4. LIFT (Ke Lantai 1) -->
         <button class="hotspot w-[384px] h-[600px] left-[86px] top-[815px] layer-belakang" onclick="location.href='${berandaUrl! '/home'}'">
+            <span class="hotspot-label">Ke Lantai 1</span>
             <img src="${basePath}/lift2.png" alt="Lift" decoding="async" class="w-full h-full object-contain" onerror="this.style.display='none'">
         </button>
 
-        <#-- 4. AREA BACA (DIPINDAH KE LAYER-DEPAN) -->
+        <#-- 5. AREA BACA (Fasilitas -> Buka Overlay) -->
         <button class="hotspot w-[676.20px] h-[518.65px] left-[301px] top-[1181px] layer-depan" onclick="openOverlay('section-facilities')">
+            <span class="hotspot-label hotspot-label-lower">Fasilitas Ruang Baca</span>
             <img src="${basePath}/meja2.png" alt="Area Baca" decoding="async" class="w-full h-full object-contain" onerror="this.style.display='none'">
         </button>
         
         <#-- 6. KOTAK SUARA (Voting -> Buka Overlay) -->
         <button class="hotspot w-[240px] h-[384px] left-[857px] top-[1555px] layer-depan" onclick="openOverlay('section-voting')">
+            <span class="hotspot-label hotspot-label-right">Kotak Aspirasi</span>
             <img src="${basePath}/kotaksuara2.png" alt="Kotak Suara" decoding="async" class="w-full h-full object-contain" onerror="this.style.display='none'">
         </button>
 
@@ -229,6 +307,9 @@
     <script>
         // --- Fungsi Buka/Tutup Overlay ---
         function openOverlay(id) { 
+            const containers = document.querySelectorAll('.overlay-container'); 
+            containers.forEach(c => c.style.display = 'none');
+
             document.getElementById('overlay-mask').style.display = 'flex'; 
             document.getElementById(id).style.display = 'flex'; 
         }
@@ -239,11 +320,9 @@
             containers.forEach(c => c.style.display = 'none'); 
 
             // --- PEMBARUAN KRUSIAL: Mematikan audio saat overlay ditutup ---
-            // Mengecek apakah fungsi stopAudioFragment dari audio.ftl tersedia
             if (typeof window.stopAudioFragment === "function") {
                 window.stopAudioFragment();
             } 
-            // Fallback (Jaga-jaga jika memakai nama fungsi lama)
             else if (typeof stopAudio === "function") {
                 stopAudio();
             }

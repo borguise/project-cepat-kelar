@@ -32,21 +32,76 @@
 
         .bg-illustration { position: absolute; inset: 0; width: 1080px !important; height: 1920px !important; max-width: none !important; object-fit: fill; z-index: 1; }
 
-        /* --- HOTSPOT & ANIMASI GLOWING --- */
-        @keyframes heartbeatGlow {
-            0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.3)); } 
-            50% { filter: drop-shadow(0 0 25px rgba(255, 200, 0, 0.7)); }
+        /* --- HOTSPOT ADAPTIF: MOBILE-FIRST + DESKTOP HOVER & TOOLTIP --- */
+        @keyframes mobileBeacon {
+            0%, 100% { 
+                filter: drop-shadow(0 0 3px rgba(255, 253, 249, 0.85))
+                        drop-shadow(0 0 7px rgba(59, 89, 152, 0.25)); 
+            } 
+            50% { 
+                filter: drop-shadow(0 0 5px rgba(255, 253, 249, 1))
+                        drop-shadow(0 0 13px rgba(59, 89, 152, 0.55)); 
+            }
         }
 
         .hotspot { 
-            position: absolute; z-index: 10; cursor: pointer; border: none; background: none; outline: none; 
-            transition: transform 0.3s ease, filter 0.3s ease; 
-            animation: heartbeatGlow 1.8s infinite ease-in-out; 
+            position: absolute; z-index: 10; cursor: pointer; border: none; background: none; outline: none;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease; 
+            animation: mobileBeacon 3.6s infinite ease-in-out; 
         }
-        
-        .hotspot:hover { 
-            transform: scale(1.03); 
-            filter: drop-shadow(0 0 30px rgba(255, 180, 0, 0.9)); 
+
+        /* Jeda bergantian agar pendar mengalir tenang dan tidak berkedip serempak */
+        .hotspot:nth-of-type(2) { animation-delay: 0.6s; }
+        .hotspot:nth-of-type(3) { animation-delay: 1.2s; }
+        .hotspot:nth-of-type(4) { animation-delay: 1.8s; }
+        .hotspot:nth-of-type(5) { animation-delay: 2.4s; }
+        .hotspot:nth-of-type(6) { animation-delay: 3.0s; }
+
+        /* Kapsul Label Petunjuk (Khusus Hover Desktop) */
+        .hotspot-label {
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translate(-50%, 8px) scale(0.95);
+            background-color: #3B5998;
+            color: #F7F3EE;
+            border: 2px solid #F7F3EE;
+            padding: 8px 22px;
+            border-radius: 9999px;
+            font-family: 'Lato', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 30;
+            transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Efek Jelajah Kursor (Aktif di Laptop / Komputer) */
+        @media (hover: hover) and (pointer: fine) {
+            .hotspot:hover { 
+                transform: translateY(-5px) scale(1.03); 
+                filter: drop-shadow(0 0 4px rgba(255, 255, 255, 1))
+                        drop-shadow(0 0 16px rgba(59, 89, 152, 0.75)); 
+                animation-play-state: paused;
+                z-index: 20;
+            }
+            .hotspot:hover .hotspot-label {
+                opacity: 1;
+                transform: translate(-50%, 0) scale(1);
+            }
+        }
+
+        /* Efek Tekan / Ketuk (Berlaku di HP maupun Komputer) */
+        .hotspot:active { 
+            transform: scale(0.95); 
+            filter: drop-shadow(0 0 4px rgba(255, 255, 255, 1))
+                    drop-shadow(0 0 15px rgba(59, 89, 152, 0.9)); 
             animation-play-state: paused;
         }
 
@@ -77,8 +132,8 @@
         /* --- KUSTOMISASI SCROLL BAR ESTETIK --- */
         .content-scroll, .aesthetic-scroll {
             padding: 0; 
-            overflow-y: auto; /* PENTING: Mengembalikan fungsi scroll */
-            flex-grow: 1; /* PENTING: Mencegah kotak mengerut */
+            overflow-y: auto;
+            flex-grow: 1;
             scrollbar-width: none; 
         }
         
@@ -112,6 +167,7 @@
 
         <#-- 1. TOTEM HIGHLIGHT -->
         <button class="hotspot w-[198px] h-[531px] left-[30px] top-[1300px]" onclick="openOverlay('section-highlights')">
+            <span class="hotspot-label">Sorotan</span>
             <div class="absolute bg-[#4A4A4A] z-[4] skew-y-[-26deg] rounded-[2px] flex items-center justify-center" 
                  style="top: 10%; left: 10%; width: 90%; height: 80%;">
                 <span class="text-[#F7F3EE] font-black text-[22px] text-center uppercase tracking-[1px] leading-tight block transform -translate-y-3 translate-x-1">
@@ -131,26 +187,31 @@
 
         <#-- 2. MEJA -->
         <button class="hotspot w-96 h-60 left-[305px] top-[1468px]" onclick="openOverlay('section-programs')">
+            <span class="hotspot-label">Layanan &amp; Program</span>
             <img src="${basePath}/meja.png" alt="Meja">
         </button>
 
         <#-- 3. KALENDER -->
         <button class="hotspot w-72 h-64 left-[305px] top-[1203px]" onclick="openOverlay('section-events')">
+            <span class="hotspot-label">Agenda</span>
             <img src="${basePath}/kalender.png" alt="Kalender">
         </button>
         
         <#-- 4. LIFT -->
         <button class="hotspot w-48 h-72 left-[635px] top-[1320px]" onclick="location.href='${lantaiUrl! '/home-alt'}'">
+            <span class="hotspot-label">Ke Lantai 2</span>
             <img src="${basePath}/lift.png" alt="Lift">
         </button>
 
         <#-- 5. FIGURA -->
         <button class="hotspot w-48 h-40 left-[861px] top-[1281px]" onclick="openOverlay('section-profile')">
+            <span class="hotspot-label">Profil</span>
             <img src="${basePath}/figura.png" alt="Figura">
         </button>
 
         <#-- 6. TROLI -->
-        <button class="hotspot w-80 h-80 left-[825px] top-[1427px]" onclick="openOverlay('section-articles')">
+        <button class="hotspot w-80 h-80 left-[825px] top-[1427px]" onclick="openArticleOverlay()">
+            <span class="hotspot-label">Berita &amp; Artikel</span>
             <img src="${basePath}/troli.png" alt="Troli">
         </button>
 
@@ -204,17 +265,111 @@
 
     <script>
         // ==========================================
-        // 1. MANAJEMEN OVERLAY
+        // 1. MANAJEMEN OVERLAY & NAVIGASI ARTIKEL
         // ==========================================
         function openOverlay(id) { 
-            document.getElementById('overlay-mask').style.display = 'flex'; 
-            document.getElementById(id).style.display = 'flex'; 
+            const containers = document.querySelectorAll('.overlay-container'); 
+            containers.forEach(c => c.style.display = 'none');
+
+            const mask = document.getElementById('overlay-mask');
+            const target = document.getElementById(id);
+            if (mask) mask.style.display = 'flex'; 
+            if (target) target.style.display = 'flex'; 
+        }
+
+        function normalizeProgramText(str) {
+            return String(str || '')
+                .toLowerCase()
+                .replace(/ditempat/g, 'di tempat')
+                .replace(/ruang baca anak/g, 'anak')
+                .replace(/[^a-z0-9\s]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function findMatchingArticle(queryText) {
+            if (typeof artDbArticles === 'undefined' || !Array.isArray(artDbArticles)) return null;
+            const raw = String(queryText || '').trim();
+            if (!raw) return null;
+
+            // Cek berdasarkan ID langsung
+            const byId = artDbArticles.find(a => String(a.id) === raw && String(a.id) !== '0');
+            if (byId) return byId;
+
+            const normQuery = normalizeProgramText(raw);
+            if (!normQuery) return null;
+
+            // 1. Cocok persis setelah normalisasi
+            let match = artDbArticles.find(a => String(a.id) !== '0' && normalizeProgramText(a.title) === normQuery);
+            if (match) return match;
+
+            // 2. Cocok sebagian (substring)
+            match = artDbArticles.find(a => {
+                if (String(a.id) === '0') return false;
+                const normTitle = normalizeProgramText(a.title);
+                return normTitle.includes(normQuery) || normQuery.includes(normTitle);
+            });
+            if (match) return match;
+
+            // 3. Cocok berdasarkan kata kunci utama
+            const stopWords = ['layanan', 'kegiatan', 'program', 'di', 'dan', 'untuk', 'yang', 'ke'];
+            const keywords = normQuery.split(' ').filter(w => w.length > 2 && !stopWords.includes(w));
+            if (keywords.length > 0) {
+                match = artDbArticles.find(a => {
+                    if (String(a.id) === '0') return false;
+                    const normTitle = normalizeProgramText(a.title);
+                    return keywords.every(kw => normTitle.includes(kw));
+                });
+                if (match) return match;
+            }
+
+            return null;
+        }
+
+        function openArticleOverlay(articleIdOrTitle) {
+            openOverlay('section-articles');
+
+            if (typeof artOpenDetail === 'function' && articleIdOrTitle !== undefined && articleIdOrTitle !== null && String(articleIdOrTitle).trim() !== '') {
+                const found = findMatchingArticle(articleIdOrTitle);
+                if (found) {
+                    artOpenDetail(found.id);
+                    return;
+                }
+                artOpenDetail(articleIdOrTitle);
+            } else if (typeof artNavigateTo === 'function') {
+                artNavigateTo('home');
+            }
+        }
+
+        function extractProgramCardTitle(linkEl) {
+            let parent = linkEl.parentElement;
+            for (let i = 0; i < 4 && parent && parent.id !== 'section-programs'; i++) {
+                const heading = parent.querySelector('h1, h2, h3, h4, h5, h6, strong, b, [class*="font-bold"], [class*="font-semibold"]');
+                if (heading && heading !== linkEl && !heading.contains(linkEl)) {
+                    const txt = heading.innerText.trim();
+                    if (txt && txt.toLowerCase() !== 'baca ceritanya di sini.' && txt.toLowerCase() !== 'jelajahi selengkapnya.') {
+                        return txt;
+                    }
+                }
+                parent = parent.parentElement;
+            }
+            return '';
         }
         
         function closeAllOverlays() { 
-            document.getElementById('overlay-mask').style.display = 'none'; 
+            const mask = document.getElementById('overlay-mask');
+            if (mask) mask.style.display = 'none'; 
+
             const containers = document.querySelectorAll('.overlay-container'); 
             containers.forEach(c => c.style.display = 'none'); 
+
+            if (typeof artNavigateTo === 'function') {
+                artNavigateTo('home');
+            }
+
+            if (window.location.search.includes('openId=')) {
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
         }
 
         // ==========================================
@@ -232,9 +387,51 @@
         setTimeout(scaleCanvas, 100);
 
         // ==========================================
-        // 3. ANIMASI TOTEM (SLIDESHOW)
+        // 3. AUTO-OPEN ARTIKEL, INTERSEPTOR LINK & TOTEM
         // ==========================================
         document.addEventListener("DOMContentLoaded", function() {
+            // Buka overlay artikel otomatis jika URL mengandung ?openId=...
+            const urlParams = new URLSearchParams(window.location.search);
+            const openArticleId = urlParams.get('openId');
+            if (openArticleId) {
+                openArticleOverlay(openArticleId);
+            }
+
+            // Tangkap klik tautan di dalam Layanan/Kegiatan (#section-programs) maupun tautan ?openId=...
+            // Parameter 'true' (capture phase) memastikan klik tertangkap sebelum dihentikan oleh stopPropagation() modal
+            const canvas = document.getElementById('homepage-canvas');
+            if (canvas) {
+                canvas.addEventListener('click', function(e) {
+                    const link = e.target.closest('a');
+                    if (!link) return;
+
+                    const href = (link.getAttribute('href') || '').trim();
+
+                    if (href.includes('openId=')) {
+                        e.preventDefault();
+                        const match = href.match(/openId=([^&]+)/);
+                        if (match && match[1]) {
+                            const targetId = decodeURIComponent(match[1]);
+                            const foundById = findMatchingArticle(targetId);
+                            if (foundById) {
+                                openArticleOverlay(foundById.id);
+                            } else {
+                                const cardTitle = extractProgramCardTitle(link);
+                                openArticleOverlay(cardTitle || targetId);
+                            }
+                        }
+                        return;
+                    }
+
+                    if (link.closest('#section-programs') && (href === '#' || href === '' || href.endsWith('/home#'))) {
+                        e.preventDefault();
+                        const cardTitle = extractProgramCardTitle(link);
+                        openArticleOverlay(cardTitle);
+                    }
+                }, true);
+            }
+
+            // Animasi Slideshow Totem
             const totemScreen = document.getElementById('totem-screen');
             
             if (totemScreen) {

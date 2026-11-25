@@ -218,18 +218,7 @@
                 publisher: "${(audio.publisher!'-')?js_string}",
                 mediaType: "${(audio.mediaType!'Audio')?js_string}",
                 audioFormat: "${(audio.audioFormat!'MP3')?js_string}",
-                
-                <#if (audio.title?lower_case)?contains("peminjaman")>
-                    fileUrl: "/audio/meminjam.mp3",
-                <#elseif (audio.title?lower_case)?contains("pendaftaran")>
-                    fileUrl: "/audio/daftaranggota.mp3",
-                <#elseif (audio.title?lower_case)?contains("lumbung")>
-                    fileUrl: "/audio/marsperpus.mp3",
-                <#else>
-                    fileUrl: "/audio/indonesiaraya.mp3",
-                </#if>
-
-                <#-- DIPERBAIKI: Menambahkan prefiks /admin agar sesuai dengan AudioController.java -->
+                fileUrl: "/admin/audio/stream/${audio.id?c}",
                 img: "/admin/audio/image/${audio.id?c}"
             }<#if audio?has_next>,</#if>
             </#list>

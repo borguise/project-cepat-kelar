@@ -1,6 +1,12 @@
 spring:
   application:
     name: project-cepat-kelar
+  web:
+    error:
+      include-message: always
+      include-binding-errors: always
+      include-exception: true
+      include-stacktrace: always
   datasource:
     url: jdbc:postgresql://localhost:5432/postgres
     username: postgres
@@ -8,7 +14,7 @@ spring:
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: update
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
@@ -23,6 +29,12 @@ spring:
     expose-request-attributes: true
     expose-session-attributes: true
     request-context-attribute: request
+  servlet:
+    multipart:
+      location: ./tmp/uploads
+      max-file-size: 50MB
+      max-request-size: 60MB
+      file-size-threshold: 2KB
 
 server:
   port: 8080
@@ -31,6 +43,10 @@ server:
   session:
     cookie:
       domain: localhost
+  tomcat:
+    max-part-count: 100
+    max-part-header-size: 4096
+    max-parameter-count: 10000
 
 google:
   recaptcha:
@@ -54,4 +70,3 @@ logging:
     org.springframework.web: DEBUG
     org.springframework.security: DEBUG
     com.project.cepat.kelar: DEBUG
-    # org.springframework.web: DEBUG

@@ -1,5 +1,6 @@
 package com.project.cepat.kelar.fe.controller.backoffice;
 
+import java.net.URI;
 import java.util.Base64;
 
 import org.slf4j.Logger;
@@ -156,6 +157,14 @@ public class CollectionController extends BaseController {
                     headers.setContentType(resolveMediaType(book.getCoverImage()));
                     headers.setContentLength(book.getCoverImageData().length);
                     return new ResponseEntity<>(book.getCoverImageData(), headers, HttpStatus.OK);
+                }
+                if (book != null && book.getCoverImage() != null && !book.getCoverImage().isBlank()) {
+                    String coverPath = book.getCoverImage().trim();
+                    if (coverPath.startsWith("/") || coverPath.startsWith("http://") || coverPath.startsWith("https://")) {
+                        HttpHeaders headers = new HttpHeaders();
+                        headers.setLocation(URI.create(coverPath));
+                        return new ResponseEntity<>(headers, HttpStatus.FOUND);
+                    }
                 }
             }
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);

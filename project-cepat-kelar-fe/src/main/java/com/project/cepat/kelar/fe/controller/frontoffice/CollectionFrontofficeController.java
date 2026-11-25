@@ -21,7 +21,7 @@ public class CollectionFrontofficeController {
             @RequestParam(value = "page", defaultValue = "1") int page,
             ModelMap model) {
         int safePage = Math.max(page, 1);
-        var pageRequest = PageRequest.of(safePage - 1, 9);
+        var pageRequest = PageRequest.of(safePage - 1, 150);
 
         try {
             if (collectionService != null) {

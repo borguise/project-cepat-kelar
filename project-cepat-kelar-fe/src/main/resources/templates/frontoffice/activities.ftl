@@ -67,41 +67,57 @@
                     <div class="unit-text">
                         <h2 class="unit-title">Layanan Baca Ditempat</h2>
                         <p class="unit-desc">Ruang tenang untuk menikmati bacaan dan meluangkan waktu bersama buku.</p>
-                        <a href="#" class="unit-link">Baca ceritanya di sini.</a>
+                        <a href="?openId=9" class="unit-link">Baca ceritanya di sini.</a>
                     </div>
                 <#elseif i==2>
                     <img src="${basePath}/anak.png" class="unit-img">
                     <div class="unit-text">
                         <h2 class="unit-title">Layanan Ruang Baca Anak</h2>
                         <p class="unit-desc">Ruang ramah anak untuk membaca, bermain, dan mengenal literasi sejak dini.</p>
-                        <a href="#" class="unit-link">Jelajahi selengkapnya.</a>
+                        <a href="?openId=4" class="unit-link">Jelajahi selengkapnya.</a>
                     </div>
                 <#elseif i==3>
                     <img src="${basePath}/berkelompok.png" class="unit-img">
                     <div class="unit-text">
                         <h2 class="unit-title">Layanan Kunjungan Berkelompok</h2>
                         <p class="unit-desc">Pengalaman literasi yang lebih seru melalui kunjungan dan kebersamaan.</p>
-                        <a href="#" class="unit-link">Baca ceritanya di sini.</a>
+                        <a href="?openId=2" class="unit-link">Baca ceritanya di sini.</a>
                     </div>
                 <#elseif i==4>
                     <img src="${basePath}/member.png" class="unit-img">
                     <div class="unit-text">
                         <h2 class="unit-title">Layanan Pendaftaran Anggota</h2>
                         <p class="unit-desc">Langkah awal untuk menikmati layanan dan koleksi perpustakaan secara lebih luas.</p>
-                        <a href="#" class="unit-link">Jelajahi selengkapnya.</a>
+                        <a href="?openId=5" class="unit-link">Jelajahi selengkapnya.</a>
                     </div>
                 <#elseif i==5>
                     <img src="${basePath}/sirkulasi.png" class="unit-img">
-                    <div class="unit-text"><h2 class="unit-title">Layanan Sirkulasi</h2><p class="unit-desc">Proses peminjaman dan pengembalian buku yang mudah.</p><a href="#" class="unit-link">Baca selengkapnya.</a></div>
+                    <div class="unit-text">
+                        <h2 class="unit-title">Layanan Sirkulasi</h2>
+                        <p class="unit-desc">Proses peminjaman dan pengembalian buku yang mudah.</p>
+                        <a href="?openId=6" class="unit-link">Baca selengkapnya.</a>
+                    </div>
                 <#elseif i==6>
                     <img src="${basePath}/komputer.png" class="unit-img">
-                    <div class="unit-text"><h2 class="unit-title">Lab Komputer</h2><p class="unit-desc">Akses informasi digital dan riset untuk pengunjung.</p><a href="#" class="unit-link">Jelajahi.</a></div>
+                    <div class="unit-text">
+                        <h2 class="unit-title">Lab Komputer</h2>
+                        <p class="unit-desc">Akses informasi digital dan riset untuk pengunjung.</p>
+                        <a href="?openId=3" class="unit-link">Jelajahi.</a>
+                    </div>
                 <#elseif i==7>
                     <img src="${basePath}/rack.jpg" class="unit-img">
-                    <div class="unit-text"><h2 class="unit-title">Layanan Loker</h2><p class="unit-desc">Perhatian khusus untuk Sahabat Literasi.</p><a href="#" class="unit-link">Lihat fasilitas.</a></div>
+                    <div class="unit-text">
+                        <h2 class="unit-title">Layanan Loker</h2>
+                        <p class="unit-desc">Perhatian khusus untuk Sahabat Literasi.</p>
+                        <a href="?openId=10" class="unit-link">Lihat fasilitas.</a>
+                    </div>
                 <#else>
                     <img src="${basePath}/bangunan-copy-0.jpg" class="unit-img">
-                    <div class="unit-text"><h2 class="unit-title">Pemanfaatan Ruang</h2><p class="unit-desc">Area serbaguna untuk diskusi dan kegiatan komunitas.</p><a href="#" class="unit-link">Jelajahi.</a></div>
+                    <div class="unit-text">
+                        <h2 class="unit-title">Pemanfaatan Ruang</h2>
+                        <p class="unit-desc">Area serbaguna untuk diskusi dan kegiatan komunitas.</p>
+                        <a href="?openId=7" class="unit-link">Jelajahi.</a>
+                    </div>
                 </#if>
             </div>
             <#if i != 8><div class="sep"></div></#if>

@@ -15,6 +15,7 @@ public interface VotingService {
     Voting save(Voting voting);
     Voting saveFromForm(Long id, String name, String startDate, String endDate, String title, String description, String status) throws Exception;
     void saveEntry(Long votingId, String name, String summary, String imageUrl) throws Exception;
+    void updateEntry(Long entryId, String name, String summary, String imageUrl) throws Exception;
     void delete(Long id);
     void deleteEntry(Long id);
     boolean submitVote(Long entryId, Long votingId, String ipAddress);

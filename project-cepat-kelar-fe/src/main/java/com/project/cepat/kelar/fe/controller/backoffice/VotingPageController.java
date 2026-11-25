@@ -1,6 +1,10 @@
 package com.project.cepat.kelar.fe.controller.backoffice;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -8,6 +12,10 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -47,10 +55,9 @@ public class VotingPageController {
         if (votingService != null) {
             try {
                 Page<Voting> votingPage = votingService.getPageableActive(PageRequest.of(page, size));
-                List<Map<String, Object>> votingList = new ArrayList<>();
+                List<java.util.Map<String, Object>> votingList = new ArrayList<>();
                 
                 for (Voting vote : votingPage.getContent()) {
-                    // Filter pencarian sederhana jika ada parameter query
                     if (query != null && !query.isBlank()) {
                         String voteName = vote.getName() != null ? vote.getName().toLowerCase() : "";
                         if (!voteName.contains(query.trim().toLowerCase())) {
@@ -64,7 +71,6 @@ public class VotingPageController {
                     view.put("periodStart", vote.getStartDate());
                     view.put("periodEnd", vote.getEndDate());
                     
-                    // Logika menghitung total suara dari database
                     long totalVotes = 0;
                     List<VotingEntry> entries = votingService.getEntriesByVotingId(vote.getId());
                     for (VotingEntry entry : entries) {
@@ -127,12 +133,10 @@ public class VotingPageController {
             votingService.saveFromForm(id, name, startDate, endDate, null, null, status);
             redirectAttributes.addFlashAttribute("successMessage", "Data berhasil disimpan.");
             
-            // Jika statusnya Draft, tetap di halaman editor
             if (status != null && status.equalsIgnoreCase("Draft")) {
                 return "redirect:/admin/voting/edit/" + id;
             }
             
-            // Jika dipublikasikan/aktif, kembali ke halaman daftar utama
             return "redirect:/admin/voting";
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Gagal menyimpan: " + e.getMessage());
@@ -141,11 +145,78 @@ public class VotingPageController {
     }
 
     @PostMapping("/entry/save")
-    public String saveEntry(@RequestParam("votingId") Long votingId, @RequestParam("name") String name, @RequestParam("summary") String summary, RedirectAttributes ra) {
+    public String saveEntry(
+            @RequestParam("votingId") Long votingId,
+            @RequestParam(value = "entryId", required = false) Long entryId,
+            @RequestParam("name") String name,
+            @RequestParam("summary") String summary,
+            @RequestParam(value = "entryPhotoBase64", required = false) String entryPhotoBase64,
+            RedirectAttributes ra) {
         try {
-            votingService.saveEntry(votingId, name, summary, null);
-        } catch (Exception e) { ra.addFlashAttribute("errorMessage", "Gagal: " + e.getMessage()); }
+            String imageUrl = null;
+            if (entryPhotoBase64 != null && !entryPhotoBase64.isBlank()) {
+                String base64Data = entryPhotoBase64.trim();
+                String ext = ".jpg";
+                int commaIdx = base64Data.indexOf(',');
+                if (commaIdx >= 0) {
+                    String header = base64Data.substring(0, commaIdx).toLowerCase();
+                    if (header.contains("image/png")) {
+                        ext = ".png";
+                    } else if (header.contains("image/webp")) {
+                        ext = ".webp";
+                    }
+                    base64Data = base64Data.substring(commaIdx + 1);
+                }
+                byte[] imageBytes = Base64.getDecoder().decode(base64Data);
+                if (imageBytes.length > 0) {
+                    Path uploadDir = Paths.get("./uploads/voting");
+                    if (!Files.exists(uploadDir)) {
+                        Files.createDirectories(uploadDir);
+                    }
+                    String fileName = "entry_" + votingId + "_" + System.currentTimeMillis() + ext;
+                    Files.write(uploadDir.resolve(fileName), imageBytes);
+                    imageUrl = "/admin/voting/entry/image/" + fileName;
+                }
+            }
+
+            if (entryId != null && entryId > 0) {
+                votingService.updateEntry(entryId, name, summary, imageUrl);
+                ra.addFlashAttribute("successMessage", "Data kandidat berhasil diperbarui.");
+            } else {
+                votingService.saveEntry(votingId, name, summary, imageUrl);
+                ra.addFlashAttribute("successMessage", "Kandidat berhasil ditambahkan.");
+            }
+        } catch (Exception e) {
+            ra.addFlashAttribute("errorMessage", "Gagal menyimpan kandidat: " + e.getMessage());
+        }
         return "redirect:/admin/voting/edit/" + votingId;
+    }
+
+    @GetMapping("/entry/image/{fileName:.+}")
+    public ResponseEntity<byte[]> getEntryImage(@PathVariable String fileName) {
+        try {
+            if (fileName.contains("..") || fileName.contains("/") || fileName.contains("\\")) {
+                return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+            }
+            Path filePath = Paths.get("./uploads/voting").resolve(fileName);
+            if (Files.exists(filePath)) {
+                byte[] bytes = Files.readAllBytes(filePath);
+                HttpHeaders headers = new HttpHeaders();
+                String lower = fileName.toLowerCase();
+                if (lower.endsWith(".png")) {
+                    headers.setContentType(MediaType.IMAGE_PNG);
+                } else if (lower.endsWith(".webp")) {
+                    headers.setContentType(MediaType.parseMediaType("image/webp"));
+                } else {
+                    headers.setContentType(MediaType.IMAGE_JPEG);
+                }
+                headers.setContentLength(bytes.length);
+                return new ResponseEntity<>(bytes, headers, HttpStatus.OK);
+            }
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 
     @PostMapping("/entry/delete/{id}")
@@ -154,7 +225,6 @@ public class VotingPageController {
         return "redirect:/admin/voting/edit/" + votingId;
     }
 
-    // --- Rute Baru: Melihat Hasil Suara Masuk ---
     @GetMapping("/result/{id}")
     public String viewVotingResult(@PathVariable Long id, ModelMap model, RedirectAttributes ra) {
         if (adminService != null) {
@@ -189,7 +259,6 @@ public class VotingPageController {
         return "backoffice/admin-voting-result";
     }
 
-    // --- Perbaikan: Hapus data kandidat anak terlebih dahulu sebelum data induk ---
     @PostMapping("/delete/{id}")
     public String deleteVoting(@PathVariable Long id, RedirectAttributes ra) {
         try {

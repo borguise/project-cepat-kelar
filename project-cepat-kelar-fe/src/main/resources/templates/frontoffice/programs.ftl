@@ -36,6 +36,8 @@
     @keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform: translateY(0);} 40% {transform: translateY(-20px);} }
 </style>
 
+<#assign articleBaseUrl = (articlesUrl!"/articles")>
+
 <div class="relative min-h-full -mx-[50px] -my-[50px] px-[50px] py-[70px] flex flex-col" id="programs-wrapper">
     
     <div class="absolute inset-0 z-0 pointer-events-none opacity-40 mix-blend-multiply" 
@@ -61,7 +63,7 @@
                 <div class="service-text">
                     <h2 class="service-title">Layanan Baca Ditempat</h2>
                     <p class="service-desc">Ruang tenang untuk menikmati bacaan dan meluangkan waktu bersama buku.</p>
-                    <a href="#" class="service-link">Baca ceritanya di sini.</a>
+                    <a href="${articleBaseUrl}?openId=8" class="service-link">Baca ceritanya di sini.</a>
                 </div>
             </div>
             <div class="thin-separator"></div>
@@ -71,7 +73,7 @@
                 <div class="service-text">
                     <h2 class="service-title">Layanan Ruang Baca Anak</h2>
                     <p class="service-desc">Ruang ramah anak untuk membaca, bermain, dan mengenal literasi sejak dini.</p>
-                    <a href="#" class="service-link">Jelajahi selengkapnya.</a>
+                    <a href="${articleBaseUrl}?openId=4" class="service-link">Jelajahi selengkapnya.</a>
                 </div>
             </div>
             <div class="thin-separator"></div>
@@ -81,7 +83,7 @@
                 <div class="service-text">
                     <h2 class="service-title">Layanan Kunjungan Berkelompok</h2>
                     <p class="service-desc">Pengalaman literasi yang lebih seru melalui kunjungan dan kebersamaan.</p>
-                    <a href="#" class="service-link">Baca ceritanya di sini.</a>
+                    <a href="${articleBaseUrl}?openId=2" class="service-link">Baca ceritanya di sini.</a>
                 </div>
             </div>
             <div class="thin-separator"></div>
@@ -91,7 +93,7 @@
                 <div class="service-text">
                     <h2 class="service-title">Layanan Pendaftaran Anggota</h2>
                     <p class="service-desc">Langkah awal untuk menikmati layanan dan koleksi perpustakaan secara lebih luas.</p>
-                    <a href="#" class="service-link">Jelajahi selengkapnya.</a>
+                    <a href="${articleBaseUrl}?openId=5" class="service-link">Jelajahi selengkapnya.</a>
                 </div>
             </div>
             <div class="thin-separator"></div>
@@ -101,7 +103,7 @@
                 <div class="service-text">
                     <h2 class="service-title">Layanan Sirkulasi</h2>
                     <p class="service-desc">Tempat buku berpindah tangan dan cerita terus berlanjut.</p>
-                    <a href="#" class="service-link">Baca ceritanya di sini.</a>
+                    <a href="${articleBaseUrl}?openId=6" class="service-link">Baca ceritanya di sini.</a>
                 </div>
             </div>
             <div class="thin-separator"></div>
@@ -111,7 +113,7 @@
                 <div class="service-text">
                     <h2 class="service-title">Layanan Lab. Komputer</h2>
                     <p class="service-desc">Ruang literasi digital untuk menelusuri dan mengembangkan informasi.</p>
-                    <a href="#" class="service-link">Jelajahi selengkapnya.</a>
+                    <a href="${articleBaseUrl}?openId=3" class="service-link">Jelajahi selengkapnya.</a>
                 </div>
             </div>
             <div class="thin-separator"></div>
@@ -121,7 +123,7 @@
                 <div class="service-text">
                     <h2 class="service-title">Layanan Loker</h2>
                     <p class="service-desc">Perhatian khusus untuk Sahabat Literasi.</p>
-                    <a href="#" class="service-link">Baca ceritanya di sini.</a>
+                    <a href="${articleBaseUrl}?openId=9" class="service-link">Baca ceritanya di sini.</a>
                 </div>
             </div>
             <div class="thin-separator"></div>
@@ -131,7 +133,7 @@
                 <div class="service-text">
                     <h2 class="service-title">Layanan Pemanfaatan Ruang</h2>
                     <p class="service-desc">Ruang terbuka untuk berkegiatan, berdiskusi, dan berbagi ide literasi.</p>
-                    <a href="#" class="service-link">Jelajahi selengkapnya.</a>
+                    <a href="${articleBaseUrl}?openId=7" class="service-link">Jelajahi selengkapnya.</a>
                 </div>
             </div>
 
