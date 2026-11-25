@@ -1,5 +1,7 @@
 package com.project.cepat.kelar.fe.controller.frontoffice;
 
+import java.net.URI;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpHeaders;
@@ -61,7 +63,7 @@ public class AudioFrontofficeController {
                 java.util.Map<String, Object> viewAudio = new java.util.HashMap<>();
                 viewAudio.put("id", audio.getId());
                 viewAudio.put("title", audio.getTitle() != null ? audio.getTitle() : "Untitled");
-                viewAudio.put("coverUrl", audio.getCoverImageData() != null ? "/audio/image/" + audio.getId() : "/images/frontoffice/rekaman.jpeg");
+                viewAudio.put("coverUrl", "/admin/audio/image/" + audio.getId());
                 viewAudio.put("callNumber", audio.getCallNumber() != null ? audio.getCallNumber() : "-");
                 viewAudio.put("category", audio.getSubject() != null ? audio.getSubject() : "Umum");
                 viewAudio.put("author", audio.getResponsibility() != null ? audio.getResponsibility() : "Unknown");
@@ -74,9 +76,7 @@ public class AudioFrontofficeController {
                 viewAudio.put("mediaType", audio.getMediaType() != null ? audio.getMediaType() : "-");
                 viewAudio.put("audioFormat", audio.getAudioFormat() != null ? audio.getAudioFormat() : "-");
                 viewAudio.put("gmd", audio.getGmd() != null ? audio.getGmd() : "[rekaman suara]");
-                
-                // Menggunakan URL string aman pengganti getFilePath() yang tidak ada di entitas
-                viewAudio.put("filePath", "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3");
+                viewAudio.put("filePath", "/admin/audio/stream/" + audio.getId());
                 
                 model.addAttribute("audio", viewAudio);
             }
@@ -99,6 +99,14 @@ public class AudioFrontofficeController {
                     headers.setContentType(resolveMediaType(audio.getCoverImage()));
                     headers.setContentLength(audio.getCoverImageData().length);
                     return new ResponseEntity<>(audio.getCoverImageData(), headers, HttpStatus.OK);
+                }
+                if (audio != null && audio.getCoverImage() != null && !audio.getCoverImage().isBlank()) {
+                    String coverPath = audio.getCoverImage().trim();
+                    if (coverPath.startsWith("/") || coverPath.startsWith("http://") || coverPath.startsWith("https://")) {
+                        HttpHeaders headers = new HttpHeaders();
+                        headers.setLocation(URI.create(coverPath));
+                        return new ResponseEntity<>(headers, HttpStatus.FOUND);
+                    }
                 }
             }
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);

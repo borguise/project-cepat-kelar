@@ -17,7 +17,17 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(authz -> authz
-                .requestMatchers("/", "/admin/signin", "/login", "/css/**", "/js/**", "/images/**", "/webjars/**", "/*.png").permitAll()
+                .requestMatchers(
+                    "/", "/admin/signin", "/login",
+                    "/css/**", "/js/**", "/images/**", "/webjars/**", "/*.png",
+                    "/admin/collections/image/**",
+                    "/admin/articles/image/**",
+                    "/admin/audio/image/**",
+                    "/admin/audio/stream/**",
+                    "/admin/audio/file/**",
+                    "/admin/voting/entry/image/**",
+                    "/admin/events/image/**"
+                ).permitAll()
                 .requestMatchers("/admin/**").hasAnyRole("SYSTEM", "ADMIN", "ADMIN_HR", "MANAGER_HR")
                 .anyRequest().permitAll()
             )

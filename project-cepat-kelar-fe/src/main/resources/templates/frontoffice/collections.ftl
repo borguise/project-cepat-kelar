@@ -194,7 +194,7 @@
         <#if bookList?? && bookList?has_content>
             <#list bookList as b>
             { 
-                id: ${b.id}, 
+                id: ${b.id?c}, 
                 title: "${(b.title!'Tanpa Judul')?js_string}", 
                 callNum: "${(b.callNumber!'000.000')?js_string}", 
                 category: "${(b.subject!'Koleksi')?js_string}", 
@@ -205,7 +205,7 @@
                 physical: "${(b.physicalDescription!'-')?js_string}",
                 isbn: "${(b.isbn!'')?js_string}",
                 stock: ${(b.stock!0)?c},
-                img: "/admin/collections/image/${b.id}" 
+                img: "/admin/collections/image/${b.id?c}" 
             }<#if b?has_next>,</#if>
             </#list>
         <#else>

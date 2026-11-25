@@ -1,4 +1,4 @@
-<#-- admin/editor-koleksi.ftl -->
+<#-- admin/collection-edit.ftl -->
 <#assign activePage = "koleksi">
 <#import "/layout/backoffice_layout.ftl" as layout>
 <#assign currentStatus = "PUBLISHED">
@@ -18,8 +18,11 @@
     <#if successMessage??><div class="max-w-6xl w-full mx-auto px-4 mb-4"><div class="bg-green-50 border border-green-200 text-green-700 px-6 py-4 rounded-xl text-sm">${successMessage}</div></div></#if>
     <#if errorMessage??><div class="max-w-6xl w-full mx-auto px-4 mb-4"><div class="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-xl text-sm">${errorMessage}</div></div></#if>
 
-    <form id="collection-form" action="/admin/collections/save" method="POST" class="w-full max-w-6xl mx-auto bg-white rounded-3xl shadow-sm border border-slate-100 p-8 mb-10 flex flex-col gap-8">
+    <#-- PERBAIKAN UTAMA: Tambahan enctype="multipart/form-data" agar file gambar bisa terkirim ke server -->
+    <form id="collection-form" action="/admin/collections/save" method="POST" enctype="multipart/form-data" class="w-full max-w-6xl mx-auto bg-white rounded-3xl shadow-sm border border-slate-100 p-8 mb-10 flex flex-col gap-8">
         <input type="hidden" name="id" value="${(buku.id)!''}">
+        
+        <#-- Hidden input ini bisa dibiarkan jika backend membutuhkannya, tapi dengan multipart/form-data, backend biasanya membaca dari 'coverFile' langsung -->
         <input type="hidden" name="coverImageBase64" id="coverImageBase64" value="">
         <input type="hidden" name="coverFileName" id="coverFileName" value="">
 
@@ -82,17 +85,17 @@
             </div>
         </div>
 
-        <#-- Bagian Deskripsi, Stok, ISBN & Status (Sesuai permintaan) -->
+        <#-- Bagian Deskripsi, Stok, ISBN & Status -->
         <div class="flex flex-col gap-6">
              <h3 class="text-xl font-bold font-gelasio text-indigo-900 border-b border-slate-100 pb-2 mb-0">Detail Fisik & Klasifikasi</h3>
              
-             <#-- Deskripsi Fisik (Penuh Lebar) -->
+             <#-- Deskripsi Fisik -->
              <div>
                 <label class="block mb-1.5 font-gelasio font-bold text-slate-700 text-sm">Deskripsi Fisik</label>
                 <textarea name="physicalDescription" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-100 resize-none text-sm">${(buku.physicalDescription)!''}</textarea>
              </div>
 
-             <#-- ISBN & Stok (Penuh lebar, di tengah) -->
+             <#-- ISBN & Stok -->
              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
                     <label class="block mb-1.5 font-gelasio font-bold text-slate-700 text-sm">Nomor ISBN</label>
@@ -104,7 +107,7 @@
                 </div>
              </div>
 
-             <#-- Status (Baris terakhir, lebar penuh) -->
+             <#-- Status -->
              <div>
                 <label class="block mb-1.5 font-gelasio font-bold text-slate-700 text-sm">Status Publikasi</label>
                 <select name="status" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 outline-none focus:ring-1 focus:ring-indigo-100 cursor-pointer text-sm">
@@ -114,7 +117,7 @@
              </div>
         </div>
 
-        <#-- Tombol Simpan (Tengah bawah) -->
+        <#-- Tombol Simpan -->
         <div class="flex justify-center pt-4">
             <button type="submit" class="w-full md:w-auto px-16 h-12 bg-[#bef264] text-indigo-900 rounded-xl shadow-md font-bold hover:bg-lime-400 transition-all active:scale-95 text-sm">
                 Simpan Buku
@@ -123,6 +126,7 @@
     </form>
 
     <script>
+        // Script pratinjau gambar tetap berfungsi normal
         const input = document.getElementById('coverFileInput');
         const preview = document.getElementById('coverPreview');
         const existing = document.getElementById('existingCover');

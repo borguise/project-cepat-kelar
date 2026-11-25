@@ -2,10 +2,12 @@ package com.project.cepat.kelar.fe.controller.frontoffice;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -15,7 +17,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import com.project.cepat.kelar.common.constant.ArticleStatus;
 import com.project.cepat.kelar.jpa.model.Article;
 import com.project.cepat.kelar.jpa.model.Comment;
 import com.project.cepat.kelar.jpa.model.Event;
@@ -67,18 +71,19 @@ public class FrontofficeController {
     }
 
     @GetMapping("/home")
-    public String home(ModelMap model) {
-        loadHomeData(model);
+    public String home(@RequestParam(required = false) Long openId, ModelMap model) {
+        loadHomeData(model, openId);
         return "frontoffice/home";
     }
 
     @GetMapping("/home-alt")
-    public String homeAlt(ModelMap model) {
-        loadHomeData(model);
+    public String homeAlt(@RequestParam(required = false) Long openId, ModelMap model) {
+        loadHomeData(model, openId);
         return "frontoffice/home-alt";
     }
 
-    private void loadHomeData(ModelMap model) {
+    @SuppressWarnings("rawtypes")
+    private void loadHomeData(ModelMap model, Long openId) {
         try {
             // 1. DATA KOLEKSI BUKU
             if (collectionService != null) {
@@ -86,14 +91,14 @@ public class FrontofficeController {
                 model.addAttribute("bookList", bookPage.getContent());
                 model.addAttribute("collections", bookPage);
             }
-            
-            // 2. DATA AUDIO (Diperbarui menggunakan getPageableActive agar data dari admin masuk sepenuhnya)
+
+            // 2. DATA AUDIO
             if (audioService != null) {
                 var audioPage = audioService.getPageableActive(PageRequest.of(0, 50));
                 model.addAttribute("audios", audioPage.getContent());
                 model.addAttribute("audioList", audioPage.getContent());
             }
-            
+
             // 3. DATA VOTING
             if (votingService != null) {
                 Voting activeVoting = votingService.getActiveVoting();
@@ -103,56 +108,64 @@ public class FrontofficeController {
                 }
             }
 
-            // 4. DATA ARTIKEL & KOMENTAR
+            // 4. DATA ARTIKEL & KOMENTAR (Muat semua artikel terpublikasi)
             List<Article> rawArticles = new ArrayList<>();
             if (articleService != null) {
                 try {
                     rawArticles = articleService.getAll();
                 } catch (Exception e) {
                     try {
-                        rawArticles = articleService.getByStatus(com.project.cepat.kelar.common.constant.ArticleStatus.PUBLISHED);
+                        rawArticles = articleService.getByStatus(ArticleStatus.PUBLISHED);
                     } catch (Exception ignored) {}
                 }
             }
 
-            List<Map<String, Object>> articleListMaps = new ArrayList<>();
-            if (rawArticles != null) {
-                for (Article a : rawArticles) {
-                    Map<String, Object> aMap = new HashMap<>();
-                    aMap.put("id", a.getId());
-                    aMap.put("title", a.getTitle() != null ? a.getTitle() : "");
-                    aMap.put("content", a.getContent() != null ? a.getContent() : "");
-                    aMap.put("img", "/admin/articles/image/" + a.getId());
-
-                    List<Map<String, Object>> commentMaps = new ArrayList<>();
-                    if (commentService != null) {
-                        try {
-                            Pageable pageable = PageRequest.of(0, 100);
-                            Page<Comment> commentPage = commentService.getCommentsByArticleId(a.getId(), pageable);
-                            for (Comment c : commentPage.getContent()) {
-                                if ("Tampil".equalsIgnoreCase(c.getStatus()) || "Published".equalsIgnoreCase(c.getStatus())) {
-                                    Map<String, Object> cMap = new HashMap<>();
-                                    cMap.put("sender", c.getSender() != null ? c.getSender() : "Anonim");
-                                    cMap.put("content", c.getContent() != null ? c.getContent() : "");
-                                    cMap.put("date", c.getCommentDate() != null ? DATE_FORMAT.format(c.getCommentDate()) : "");
-                                    commentMaps.add(cMap);
-                                }
-                            }
-                        } catch (Exception e) {
-                            System.out.println("Error loading comments for article " + a.getId() + ": " + e.getMessage());
-                        }
-                    }
-                    aMap.put("comments", commentMaps);
-                    articleListMaps.add(aMap);
-                }
+            if (rawArticles == null) {
+                rawArticles = new ArrayList<>();
             }
 
+            List<Article> publishedArticles = rawArticles.stream()
+                .filter(a -> a.getStatus() == null || a.getStatus() == ArticleStatus.PUBLISHED)
+                .sorted(Comparator.comparing(Article::getId, Comparator.nullsLast(Comparator.naturalOrder())).reversed())
+                .collect(Collectors.toList());
+
+            List articleListMaps = new ArrayList<>();
+            for (Article a : publishedArticles) {
+                Map<String, Object> aMap = new HashMap<>();
+                aMap.put("id", a.getId());
+                aMap.put("title", a.getTitle() != null ? a.getTitle() : "");
+                aMap.put("content", a.getContent() != null ? a.getContent() : "");
+                aMap.put("img", "/admin/articles/image/" + a.getId());
+
+                List commentMaps = new ArrayList<>();
+                if (commentService != null) {
+                    try {
+                        Pageable pageable = PageRequest.of(0, 100);
+                        Page<Comment> commentPage = commentService.getCommentsByArticleId(a.getId(), pageable);
+                        for (Comment c : commentPage.getContent()) {
+                            if ("Tampil".equalsIgnoreCase(c.getStatus()) || "Published".equalsIgnoreCase(c.getStatus())) {
+                                Map<String, Object> cMap = new HashMap<>();
+                                cMap.put("sender", c.getSender() != null ? c.getSender() : "Anonim");
+                                cMap.put("content", c.getContent() != null ? c.getContent() : "");
+                                cMap.put("date", c.getCommentDate() != null ? DATE_FORMAT.format(c.getCommentDate()) : "");
+                                commentMaps.add(cMap);
+                            }
+                        }
+                    } catch (Exception e) {
+                        System.out.println("Error loading comments for article " + a.getId() + ": " + e.getMessage());
+                    }
+                }
+                aMap.put("comments", commentMaps);
+                articleListMaps.add(aMap);
+            }
+
+            model.addAttribute("openId", openId);
             model.addAttribute("articlesMap", articleListMaps);
-            model.addAttribute("articles", rawArticles != null ? rawArticles : new ArrayList<>());
+            model.addAttribute("articles", publishedArticles);
 
             // 5. DATA HIGHLIGHT / SOROTAN
             if (highlightService != null) {
-                List<Map<String, Object>> faqs = new ArrayList<>();
+                List faqs = new ArrayList<>();
                 for (Highlight item : highlightService.getPublishedList()) {
                     Map<String, Object> faq = new HashMap<>();
                     faq.put("question", item.getQuestion());
@@ -166,12 +179,12 @@ public class FrontofficeController {
 
             // 6. DATA AGENDA / EVENT
             Map<String, Object> primaryEvent = new HashMap<>();
-            List<Map<String, Object>> upcomingEventList = new ArrayList<>();
+            List upcomingEventList = new ArrayList<>();
 
             if (eventService != null) {
                 try {
                     var rawEvents = eventService.getPageableActive(PageRequest.of(0, 20)).getContent();
-                    
+
                     List<Event> events = new ArrayList<>();
                     for (Event ev : rawEvents) {
                         if (ev.getStatus() != null && "PUBLISHED".equalsIgnoreCase(ev.getStatus().trim())) {
@@ -193,7 +206,7 @@ public class FrontofficeController {
                     }
 
                     String[] iconClasses = {"fa-book-open", "fa-calendar-days", "fa-users", "fa-lightbulb", "fa-graduation-cap", "fa-chalkboard-user"};
-                    
+
                     int limitCount = Math.min(events.size(), 3);
                     for (int index = 1; index < limitCount; index++) {
                         Event event = events.get(index);
@@ -227,7 +240,7 @@ public class FrontofficeController {
     public String highlights(ModelMap model) {
         try {
             if (highlightService != null) {
-                List<Map<String, Object>> faqs = new ArrayList<>();
+                List faqs = new ArrayList<>();
                 for (var item : highlightService.getPublishedList()) {
                     Map<String, Object> faq = new HashMap<>();
                     faq.put("question", item.getQuestion());

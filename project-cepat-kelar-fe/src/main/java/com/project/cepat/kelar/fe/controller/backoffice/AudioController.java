@@ -1,5 +1,6 @@
 package com.project.cepat.kelar.fe.controller.backoffice;
 
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -56,6 +57,7 @@ public class AudioController extends BaseController {
             @RequestParam(value = "status", required = false) String status,
             @RequestParam(value = "coverImageBase64", required = false) String coverImageBase64,
             @RequestParam(value = "coverFileName", required = false) String coverFileName,
+            @RequestParam(value = "coverFile", required = false) MultipartFile coverFile,
             @RequestParam(value = "audioFile", required = false) MultipartFile audioFile,
             RedirectAttributes redirectAttributes) {
         Long parsedId = null;
@@ -75,16 +77,17 @@ public class AudioController extends BaseController {
                 return "redirect:/admin/audio";
             }
 
-            logger.info("Saving audio: id={}, title='{}', hasBase64Cover={}, hasAudioFile={}",
+            logger.info("Saving audio: id={}, title='{}', hasBase64Cover={}, hasCoverFile={}, hasAudioFile={}",
                     parsedId,
                     title,
                     coverImageBase64 != null && !coverImageBase64.isBlank(),
+                    coverFile != null && !coverFile.isEmpty(),
                     audioFile != null && !audioFile.isEmpty());
 
             Audio saved = audioService.saveFromForm(parsedId, callNumber, subject, title, responsibility, gmd,
-                    publisher, originCity, publishYear, mediaType, audioFormat, status, null, audioFile);
+                    publisher, originCity, publishYear, mediaType, audioFormat, status, coverFile, audioFile);
 
-            // 1. Proses Cover Gambar
+            // 1. Proses Cover Gambar (Base64 maupun fallback MultipartFile)
             if (coverImageBase64 != null && !coverImageBase64.isBlank()) {
                 try {
                     byte[] imageBytes = Base64.getDecoder().decode(coverImageBase64);
@@ -96,23 +99,30 @@ public class AudioController extends BaseController {
                 } catch (IllegalArgumentException decodeError) {
                     logger.warn("Invalid base64 image payload for audio {}: {}", saved.getId(), decodeError.getMessage());
                 }
+            } else if (coverFile != null && !coverFile.isEmpty() && (saved.getCoverImageData() == null || saved.getCoverImageData().length == 0)) {
+                saved.setCoverImage(coverFile.getOriginalFilename() != null ? coverFile.getOriginalFilename() : "cover-upload.jpg");
+                saved.setCoverImageData(coverFile.getBytes());
+                saved = audioService.save(saved);
             }
 
-            // 2. Proses Simpan File Fisik Audio (.mp3 / .wav) ke folder static/audio/
+            // 2. Simpan File Fisik Audio ke folder runtime ./uploads/audio/ (dan static/audio jika tersedia)
             if (audioFile != null && !audioFile.isEmpty()) {
                 try {
                     String fileName = "audio_" + saved.getId() + ".mp3";
-                    Path uploadPath = Paths.get("src/main/resources/static/audio/");
-                    
-                    if (!Files.exists(uploadPath)) {
-                        Files.createDirectories(uploadPath);
+                    Path runtimeUploadDir = Paths.get("./uploads/audio");
+                    if (!Files.exists(runtimeUploadDir)) {
+                        Files.createDirectories(runtimeUploadDir);
                     }
-                    
-                    Path filePath = uploadPath.resolve(fileName);
-                    Files.copy(audioFile.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
-                    logger.info("File audio berhasil disimpan ke: {}", filePath.toString());
+                    Path runtimeFilePath = runtimeUploadDir.resolve(fileName);
+                    Files.copy(audioFile.getInputStream(), runtimeFilePath, StandardCopyOption.REPLACE_EXISTING);
+
+                    Path staticDir = Paths.get("src/main/resources/static/audio");
+                    if (Files.exists(staticDir)) {
+                        Files.copy(runtimeFilePath, staticDir.resolve(fileName), StandardCopyOption.REPLACE_EXISTING);
+                    }
+                    logger.info("File audio berhasil disimpan ke: {}", runtimeFilePath);
                 } catch (Exception fileEx) {
-                    logger.error("Gagal menyimpan file fisik audio: {}", fileEx.getMessage());
+                    logger.error("Gagal menyimpan file fisik audio: {}", fileEx.getMessage(), fileEx);
                 }
             }
 
@@ -165,6 +175,54 @@ public class AudioController extends BaseController {
         return "redirect:/admin/audio";
     }
 
+    @GetMapping("/stream/{id}")
+    public ResponseEntity<byte[]> streamAudio(@PathVariable Long id) {
+        try {
+            String fileName = "audio_" + id + ".mp3";
+            Path runtimeFile = Paths.get("./uploads/audio").resolve(fileName);
+            if (Files.exists(runtimeFile)) {
+                byte[] bytes = Files.readAllBytes(runtimeFile);
+                HttpHeaders headers = new HttpHeaders();
+                headers.setContentType(MediaType.parseMediaType("audio/mpeg"));
+                headers.setContentLength(bytes.length);
+                return new ResponseEntity<>(bytes, headers, HttpStatus.OK);
+            }
+
+            Path staticFile = Paths.get("src/main/resources/static/audio").resolve(fileName);
+            if (Files.exists(staticFile)) {
+                byte[] bytes = Files.readAllBytes(staticFile);
+                HttpHeaders headers = new HttpHeaders();
+                headers.setContentType(MediaType.parseMediaType("audio/mpeg"));
+                headers.setContentLength(bytes.length);
+                return new ResponseEntity<>(bytes, headers, HttpStatus.OK);
+            }
+
+            // Fallback untuk data audio bawaan SQL yang belum memiliki file unggahan khusus
+            if (audioService != null) {
+                Audio audio = audioService.getById(id);
+                if (audio != null && audio.getTitle() != null) {
+                    String lowerTitle = audio.getTitle().toLowerCase();
+                    String fallbackUrl = "/audio/indonesiaraya.mp3";
+                    if (lowerTitle.contains("peminjaman")) {
+                        fallbackUrl = "/audio/meminjam.mp3";
+                    } else if (lowerTitle.contains("pendaftaran")) {
+                        fallbackUrl = "/audio/daftaranggota.mp3";
+                    } else if (lowerTitle.contains("lumbung")) {
+                        fallbackUrl = "/audio/marsperpus.mp3";
+                    }
+                    HttpHeaders headers = new HttpHeaders();
+                    headers.setLocation(URI.create(fallbackUrl));
+                    return new ResponseEntity<>(headers, HttpStatus.FOUND);
+                }
+            }
+
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            logger.error("Error streaming audio ID {}: {}", id, e.getMessage(), e);
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
     @GetMapping("/image/{id}")
     public ResponseEntity<byte[]> getAudioImage(@PathVariable Long id) {
         try {
@@ -175,6 +233,14 @@ public class AudioController extends BaseController {
                     headers.setContentType(resolveMediaType(audio.getCoverImage()));
                     headers.setContentLength(audio.getCoverImageData().length);
                     return new ResponseEntity<>(audio.getCoverImageData(), headers, HttpStatus.OK);
+                }
+                if (audio != null && audio.getCoverImage() != null && !audio.getCoverImage().isBlank()) {
+                    String coverPath = audio.getCoverImage().trim();
+                    if (coverPath.startsWith("/") || coverPath.startsWith("http://") || coverPath.startsWith("https://")) {
+                        HttpHeaders headers = new HttpHeaders();
+                        headers.setLocation(URI.create(coverPath));
+                        return new ResponseEntity<>(headers, HttpStatus.FOUND);
+                    }
                 }
             }
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);

@@ -1,5 +1,6 @@
 package com.project.cepat.kelar.service.backoffice.impl;
 
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +34,11 @@ public class VotingServiceImpl implements VotingService {
 
     @Override
     public List<VotingEntry> getEntriesByVotingId(Long votingId) {
-        return votingEntryRepository.findByVotingId(votingId);
+        List<VotingEntry> entries = votingEntryRepository.findByVotingId(votingId);
+        if (entries != null) {
+            entries.sort(Comparator.comparing(VotingEntry::getId, Comparator.nullsLast(Comparator.naturalOrder())));
+        }
+        return entries;
     }
 
     @Override
@@ -60,18 +65,29 @@ public class VotingServiceImpl implements VotingService {
     public void saveEntry(Long votingId, String name, String summary, String imageUrl) {
         VotingEntry entry = new VotingEntry();
         
-        // FIX 1: Menggunakan objek Voting karena setVotingId tidak ada
         Voting v = new Voting();
         v.setId(votingId);
-        entry.setVoting(v); // Pastikan ini sesuai model VotingEntry.java kamu
+        entry.setVoting(v);
         
         entry.setName(name);
         entry.setSummary(summary);
-        
-        // FIX 2: Menggunakan integer (0) karena error bilang "cannot be converted to Integer"
+        entry.setImageUrl(imageUrl);
         entry.setVoteCount(0); 
         
         votingEntryRepository.save(entry);
+    }
+
+    @Override
+    public void updateEntry(Long entryId, String name, String summary, String imageUrl) {
+        VotingEntry entry = votingEntryRepository.findById(entryId).orElse(null);
+        if (entry != null) {
+            entry.setName(name);
+            entry.setSummary(summary);
+            if (imageUrl != null && !imageUrl.isBlank()) {
+                entry.setImageUrl(imageUrl);
+            }
+            votingEntryRepository.save(entry);
+        }
     }
 
     @Override
@@ -89,7 +105,6 @@ public class VotingServiceImpl implements VotingService {
 
         VotingEntry entry = votingEntryRepository.findById(entryId).orElse(null);
         if (entry != null) {
-            // FIX 3: Casting ke Integer agar tidak error "incompatible types"
             int current = (entry.getVoteCount() == null) ? 0 : entry.getVoteCount();
             entry.setVoteCount(current + 1);
             votingEntryRepository.save(entry);

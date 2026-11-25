@@ -1,5 +1,6 @@
 package com.project.cepat.kelar.fe.controller.backoffice;
 
+import java.net.URI;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,8 +26,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.project.cepat.kelar.common.controller.BaseController;
 import com.project.cepat.kelar.common.constant.ArticleStatus;
+import com.project.cepat.kelar.common.controller.BaseController;
 import com.project.cepat.kelar.jpa.model.Article;
 import com.project.cepat.kelar.service.backoffice.ArticleService;
 import com.project.cepat.kelar.service.backoffice.util.ArticleConvertUtil;
@@ -46,9 +47,6 @@ public class ArticleController extends BaseController {
 		return "Article Management";
 	}
 	
-	/**
-	 * Save article (create or update)
-	 */
 	@PostMapping("/save")
 	public String saveArticle(
 			@RequestParam(required = false) Long id,
@@ -71,7 +69,6 @@ public class ArticleController extends BaseController {
 				targetStatus = ArticleStatus.PUBLISHED;
 			}
 			
-			// Create wrapper from form data
 			ArticleWrapper wrapper = new ArticleWrapper();
 			wrapper.setNo(id);
 			wrapper.setTitle(title);
@@ -81,7 +78,6 @@ public class ArticleController extends BaseController {
 				wrapper.setStatus(targetStatus);
 			}
 			
-			// Save article
 			if (articleService != null) {
 				Article savedArticle = articleService.saveFromWrapper(wrapper, cover);
 				logger.info("Article saved successfully with ID: {}", savedArticle.getId());
@@ -107,9 +103,6 @@ public class ArticleController extends BaseController {
 		}
 	}
 	
-	/**
-	 * Delete article
-	 */
 	@GetMapping("/delete/{id}")
 	public String deleteArticle(@PathVariable Long id, RedirectAttributes redirectAttributes) {
 		try {
@@ -133,9 +126,6 @@ public class ArticleController extends BaseController {
 		}
 	}
 	
-	/**
-	 * Auto-save article as draft (AJAX endpoint)
-	 */
 	@PostMapping("/autosave")
 	@ResponseBody
 	public ResponseEntity<?> autoSaveArticle(
@@ -146,7 +136,6 @@ public class ArticleController extends BaseController {
 		try {
 			logger.info("Auto-saving article as draft: {}", title);
 			
-			// Validate minimum data
 			if ((title == null || title.trim().isEmpty()) && 
 			    (category == null || category.trim().isEmpty()) && 
 			    (content == null || content.trim().isEmpty())) {
@@ -183,9 +172,6 @@ public class ArticleController extends BaseController {
 		}
 	}
 	
-	/**
-	 * Serve article cover image from database
-	 */
 	@GetMapping("/image/{id}")
 	public ResponseEntity<byte[]> getArticleImage(@PathVariable Long id) {
 		try {
@@ -194,12 +180,20 @@ public class ArticleController extends BaseController {
 			if (articleService != null) {
 				Article article = articleService.getById(id);
 				
-				if (article != null && article.getCoverImageData() != null) {
+				if (article != null && article.getCoverImageData() != null && article.getCoverImageData().length > 0) {
 					HttpHeaders headers = new HttpHeaders();
-					headers.setContentType(MediaType.IMAGE_JPEG); // Default to JPEG, you can detect type
+					headers.setContentType(resolveMediaType(article.getCoverImage()));
 					headers.setContentLength(article.getCoverImageData().length);
 					
 					return new ResponseEntity<>(article.getCoverImageData(), headers, HttpStatus.OK);
+				}
+				if (article != null && article.getCoverImage() != null && !article.getCoverImage().isBlank()) {
+					String coverPath = article.getCoverImage().trim();
+					if (coverPath.startsWith("/") || coverPath.startsWith("http://") || coverPath.startsWith("https://")) {
+						HttpHeaders headers = new HttpHeaders();
+						headers.setLocation(URI.create(coverPath));
+						return new ResponseEntity<>(headers, HttpStatus.FOUND);
+					}
 				}
 			}
 			
@@ -209,13 +203,27 @@ public class ArticleController extends BaseController {
 			return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
 		}
 	}
+
+	private MediaType resolveMediaType(String fileName) {
+		if (fileName == null) {
+			return MediaType.IMAGE_JPEG;
+		}
+		String lower = fileName.toLowerCase();
+		if (lower.endsWith(".png")) {
+			return MediaType.IMAGE_PNG;
+		}
+		if (lower.endsWith(".gif")) {
+			return MediaType.IMAGE_GIF;
+		}
+		if (lower.endsWith(".webp")) {
+			return MediaType.parseMediaType("image/webp");
+		}
+		return MediaType.IMAGE_JPEG;
+	}
 	
-	/**
-	 * Get all articles with pagination (API endpoint)
-	 */
 	@GetMapping("/api")
 	@ResponseBody
-	public ResponseEntity<Map<String, Object>> getAllArticlesApi(
+	public ResponseEntity<java.util.Map<String, Object>> getArticlesApi(
 			@RequestParam(defaultValue = "") String search,
 			@RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "10") int size) {
@@ -248,9 +256,6 @@ public class ArticleController extends BaseController {
 		}
 	}
 	
-	/**
-	 * Get article by ID (API endpoint)
-	 */
 	@GetMapping("/api/{id}")
 	@ResponseBody
 	public ResponseEntity<ArticleWrapper> getArticleByIdApi(@PathVariable Long id) {
@@ -269,9 +274,6 @@ public class ArticleController extends BaseController {
 		}
 	}
 	
-	/**
-	 * Get all articles without pagination (API endpoint)
-	 */
 	@GetMapping("/api/all")
 	@ResponseBody
 	public ResponseEntity<List<ArticleWrapper>> getAllArticlesNoPagination() {
