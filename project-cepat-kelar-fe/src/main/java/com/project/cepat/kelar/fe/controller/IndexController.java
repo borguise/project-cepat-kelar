@@ -203,7 +203,7 @@ public class IndexController extends BaseController {
 	public String getSignIn(@RequestParam(value = "error", required = false) String error,
 			Map<String, Object> mapObj) {
 		try {
-			mapObj.put("domainRoot", domainRoot != null ? domainRoot : "http://localhost:8080");
+			mapObj.put("domainRoot", domainRoot != null ? domainRoot : "");
 			mapObj.put("serverDate", new Date());
 			if (error != null) {
 				mapObj.put("error", "Email atau password salah");
