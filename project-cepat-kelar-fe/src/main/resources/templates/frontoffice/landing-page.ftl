@@ -3,14 +3,60 @@
      Konsep: Bersih Tanpa Menu, 1 CTA Tunggal, Nuansa Magetan
      ======================================================= -->
 <#assign basePath = (basePath!"/images/frontoffice")>
+<#assign defaultDomain = "https://grahaliterasimagetan.my.id">
+<#assign siteUrl = (canonicalUrl!defaultDomain)>
+<#assign ogImgUrl = (ogImageUrl!(siteUrl + "/images/frontoffice/profil.png"))>
+<#assign metaDesc = (metaDescription!"Jelajah Ruang Literasi digital Graha Pusat Literasi Kabupaten Magetan, Dinas Kearsipan dan Perpustakaan Kabupaten Magetan di Plaosan, Magetan. Temukan katalog koleksi, audio, berita, agenda, dan ruang interaksi literasi.")>
 
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="${metaDesc?html}">
+    <meta name="keywords" content="Graha Pusat Literasi Magetan, Jelajah Ruang Literasi, Perpustakaan Magetan, Dinas Kearsipan dan Perpustakaan Kabupaten Magetan, Katalog Buku Magetan, Literasi Plaosan">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="${siteUrl?html}/">
+
+    <#-- Open Graph / Media Sosial -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="Graha Pusat Literasi Kabupaten Magetan">
+    <meta property="og:title" content="${(pageTitle!"Graha Pusat Literasi Kabupaten Magetan — Jelajah Ruang Literasi")?html}">
+    <meta property="og:description" content="${metaDesc?html}">
+    <meta property="og:url" content="${siteUrl?html}/">
+    <meta property="og:image" content="${ogImgUrl?html}">
+
+    <#-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${(pageTitle!"Graha Pusat Literasi Kabupaten Magetan — Jelajah Ruang Literasi")?html}">
+    <meta name="twitter:description" content="${metaDesc?html}">
+    <meta name="twitter:image" content="${ogImgUrl?html}">
+
     <link rel="icon" type="image/png" href="/images/backoffice/Ellipse 2.png">
-    <title>${pageTitle!"Landing - Graha Pusat Literasi Magetan"}</title>
+    <title>${(pageTitle!"Graha Pusat Literasi Kabupaten Magetan — Jelajah Ruang Literasi")?html}</title>
+
+    <#-- JSON-LD Structured Data: Library -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Library",
+      "name": "Graha Pusat Literasi Kabupaten Magetan",
+      "description": "Layanan dan ruang eksplorasi literasi digital Graha Pusat Literasi Kabupaten Magetan.",
+      "url": "${siteUrl?js_string}",
+      "parentOrganization": {
+        "@type": "GovernmentOrganization",
+        "name": "Dinas Kearsipan dan Perpustakaan Kabupaten Magetan"
+      },
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Jl. Raya Sarangan Km 10, Plaosan",
+        "addressLocality": "Kabupaten Magetan",
+        "addressRegion": "Jawa Timur",
+        "addressCountry": "ID"
+      }
+    }
+    </script>
     
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400&family=Gelasio:ital,wght@0,500;0,700;1,600;1,700&display=swap" rel="stylesheet">
