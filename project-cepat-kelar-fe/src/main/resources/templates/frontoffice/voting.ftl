@@ -442,7 +442,6 @@
                     }
                 }
             }
-        }
 
             const newCard = document.getElementById('vCardItem-' + id);
             const newNum = document.getElementById('vNumDisplay-' + id);
